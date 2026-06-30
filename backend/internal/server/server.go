@@ -1,0 +1,62 @@
+package server
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type Server struct {
+	db     *pgxpool.Pool
+	config *shared.Config
+	logger *slog.Logger
+}
+
+func NewServer(db *pgxpool.Pool, config *shared.Config, logger *slog.Logger) *Server {
+	return &Server{
+		db:     db,
+		config: config,
+		logger: logger,
+	}
+}
+
+func (s *Server) Start(ctx context.Context) error {
+	r := chi.NewRouter()
+	r.Use(middleware.Logger)
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("Hello, World!"))
+	})
+
+	httpServer := &http.Server{
+		Addr:    s.config.PORT,
+		Handler: r,
+	}
+
+	serverStartErrChan := make(chan error)
+
+	go func() {
+		s.logger.Info("Starting server on", "port", s.config.PORT)
+		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			serverStartErrChan <- err
+		}
+	}()
+
+	select {
+	case <-ctx.Done():
+		shutDownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+
+		if err := httpServer.Shutdown(shutDownCtx); err != nil {
+			s.logger.Error("Error shutting down", "error", err)
+		}
+	case startErr := <-serverStartErrChan:
+		return startErr
+	}
+	return nil
+}
