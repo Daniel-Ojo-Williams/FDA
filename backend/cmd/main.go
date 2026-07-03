@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 
+	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/db"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/server"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
@@ -23,11 +24,11 @@ func main() {
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	config, err := shared.LoadConfig()
+	config, err := config.LoadConfig()
 	if err != nil {
 		log.Fatalf("Error starting server: could not load config: %s", err)
 	}
-	
+
 	dbPool, err := db.Connect(config)
 	if err != nil {
 		log.Fatalf("Error starting server: could not connect db: %s", err)
@@ -35,8 +36,13 @@ func run() error {
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	server := server.NewServer(dbPool, config, logger)
+	mediaUploader, err := shared.NewCloudinaryProvider(*config)
+
+	if err != nil {
+		return err
+	}
+
+	server := server.NewServer(dbPool, config, logger, mediaUploader)
 
 	return server.Start(ctx)
 }
-

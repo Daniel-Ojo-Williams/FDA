@@ -6,23 +6,25 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Server struct {
-	db     *pgxpool.Pool
-	config *shared.Config
-	logger *slog.Logger
+	db            *pgxpool.Pool
+	config        *config.Config
+	logger        *slog.Logger
+	mediaUploader Uploader
 }
 
-func NewServer(db *pgxpool.Pool, config *shared.Config, logger *slog.Logger) *Server {
+func NewServer(db *pgxpool.Pool, config *config.Config, logger *slog.Logger, mediaUploader Uploader) *Server {
 	return &Server{
-		db:     db,
-		config: config,
-		logger: logger,
+		db:            db,
+		config:        config,
+		logger:        logger,
+		mediaUploader: mediaUploader,
 	}
 }
 

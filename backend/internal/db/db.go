@@ -4,12 +4,12 @@ import (
 	"context"
 	"time"
 
-	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func Connect(cfg *shared.Config) (*pgxpool.Pool, error) {
+func Connect(cfg *config.Config) (*pgxpool.Pool, error) {
 	poolConfig, err := pgxpool.ParseConfig(cfg.DATABASE_URL)
 	if err != nil {
 		return nil, err
@@ -26,5 +26,5 @@ func Connect(cfg *shared.Config) (*pgxpool.Pool, error) {
 	poolConfig.MinConns = 5
 	poolConfig.MaxConnLifetime = time.Hour
 
-	return pgxpool.NewWithConfig(context.Background(), poolConfig)	
+	return pgxpool.NewWithConfig(context.Background(), poolConfig)
 }
