@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/helpers"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,11 +29,21 @@ func NewServer(db *pgxpool.Pool, config *config.Config, logger *slog.Logger, med
 	}
 }
 
+type HealthCheckResponse struct {
+	Status    string    `json:"status"`
+	Timestamp time.Time `json:"timestamp"`
+}
+
 func (s *Server) Start(ctx context.Context) error {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
-	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Hello, World!"))
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+			helpers.Encode(w, http.StatusOK, HealthCheckResponse{
+				Status:    "ok",
+				Timestamp: time.Now(),
+			})
+		})
 	})
 
 	httpServer := &http.Server{

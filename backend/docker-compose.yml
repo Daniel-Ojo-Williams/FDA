@@ -3,7 +3,7 @@ services:
     image: postgres:17-alpine
     container_name: fda_db
     ports:
-      - "5548:54432"
+      - "5548:5432"
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
