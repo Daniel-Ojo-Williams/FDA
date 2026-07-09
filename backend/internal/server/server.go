@@ -8,6 +8,7 @@ import (
 
 	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/helpers"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -17,15 +18,17 @@ type Server struct {
 	db            *pgxpool.Pool
 	config        *config.Config
 	logger        *slog.Logger
-	mediaUploader Uploader
+	mediaUploader shared.Uploader
+	tokenManager  shared.TokenManager
 }
 
-func NewServer(db *pgxpool.Pool, config *config.Config, logger *slog.Logger, mediaUploader Uploader) *Server {
+func NewServer(db *pgxpool.Pool, config *config.Config, logger *slog.Logger, mediaUploader shared.Uploader, tokenManager shared.TokenManager) *Server {
 	return &Server{
 		db:            db,
 		config:        config,
 		logger:        logger,
 		mediaUploader: mediaUploader,
+		tokenManager:  tokenManager,
 	}
 }
 
@@ -37,6 +40,7 @@ type HealthCheckResponse struct {
 func (s *Server) Start(ctx context.Context) error {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
+
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 			helpers.Encode(w, http.StatusOK, HealthCheckResponse{

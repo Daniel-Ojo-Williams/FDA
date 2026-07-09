@@ -42,7 +42,9 @@ func run() error {
 		return err
 	}
 
-	server := server.NewServer(dbPool, config, logger, mediaUploader)
+	tokenManager := shared.NewTokenManager(config.JWT_SECRET)
+
+	server := server.NewServer(dbPool, config, logger, mediaUploader, tokenManager)
 
 	return server.Start(ctx)
 }

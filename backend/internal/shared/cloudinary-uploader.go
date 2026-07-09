@@ -8,7 +8,6 @@ import (
 	"github.com/cloudinary/cloudinary-go/v2"
 	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
-	"github.com/daniel-ojo-williams/FDA/backend/internal/server"
 )
 
 var ErrFileNotFound = errors.New("File not found")
@@ -29,7 +28,7 @@ func NewCloudinaryProvider(cfg config.Config) (*CloudinaryProvider, error) {
 	}, nil
 }
 
-func (c *CloudinaryProvider) Upload(ctx context.Context, f multipart.File) (*server.UploadResult, error) {
+func (c *CloudinaryProvider) Upload(ctx context.Context, f multipart.File) (*UploadResult, error) {
 	res, err := c.cld.Upload.Upload(ctx, f, uploader.UploadParams{
 		ResourceType: "image",
 	})
@@ -38,7 +37,7 @@ func (c *CloudinaryProvider) Upload(ctx context.Context, f multipart.File) (*ser
 		return nil, err
 	}
 
-	return &server.UploadResult{
+	return &UploadResult{
 		Key: res.PublicID,
 		SecureURL: res.SecureURL,
 	}, nil

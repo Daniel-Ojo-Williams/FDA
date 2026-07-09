@@ -2,17 +2,30 @@ package helpers
 
 import "net/http"
 
-
-
 type ApiResponse[T any] struct {
-	Data     *T       `json:"data,omitempty"`
-	Message  string   `json:"message,omitempty"`
-	Code     string   `json:"code,omitempty"`
+	Data     *T        `json:"data,omitempty"`
+	Message  string    `json:"message,omitempty"`
+	Code     string    `json:"code,omitempty"`
 	Metadata *Metadata `json:"metadata,omitempty"`
 }
 
 func EmptyResponse(w http.ResponseWriter, message string, status int) error {
 	return Response[any](w, message, status, nil)
+}
+
+func ErrorResponse(w http.ResponseWriter, message string, status int, code string) error {
+	if err := Encode(
+		w,
+		status,
+		ApiResponse[any]{
+			Message: message,
+			Code:    code,
+		},
+	); err != nil {
+		return NewErrWithStatus(http.StatusInternalServerError, err.Error(), "UNKNOWN_ERROR")
+	}
+
+	return nil
 }
 
 type Metadata struct {
