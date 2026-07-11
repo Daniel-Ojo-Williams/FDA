@@ -46,6 +46,8 @@ func FormatErrors(e validator.ValidationErrors) string {
 			fmt.Fprintf(&errString, "%s must be greater than %s", e.Field(), e.Param())
 		case "lte":
 			fmt.Fprintf(&errString, "%s must be less than or equal to %s", e.Field(), e.Param())
+		case "oneof":
+			fmt.Fprintf(&errString, "%s must be one of %s", e.Field(), strings.Join(strings.Split(e.Param(), " "), ", "))
 		default:
 			fmt.Fprintf(&errString, "%s is invalid", e.Field())
 		}

@@ -8,6 +8,8 @@ import (
 
 	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/helpers"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/auth"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/users"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -48,6 +50,12 @@ func (s *Server) Start(ctx context.Context) error {
 				Timestamp: time.Now(),
 			})
 		})
+
+		userMod := users.NewUsersModule(s.logger, s.db)
+		r.Mount("/users", userMod.Router)
+		authMod := auth.NewAuthModule(s.logger, userMod.Service, s.tokenManager)
+		r.Mount("/auth", authMod.Router)
+		
 	})
 
 	httpServer := &http.Server{

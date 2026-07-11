@@ -11,14 +11,14 @@ const (
 )
 
 type User struct {
-	ID        string
-	Email     string
-	FirstName string
-	LastName  string
-	Role      UserRole
-	Password  string
-	PushToken string
-	IsOnline  bool
-	CreatedAt *time.Time
-	UpdatedAt *time.Time
+	ID        string     `json:"id"`
+	Email     string     `json:"email"`
+	FirstName string     `json:"first_name"`
+	LastName  string     `json:"last_name"`
+	Role      UserRole   `json:"role"`
+	Password  string     `json:"password"`
+	PushToken string     `json:"-"`
+	IsOnline  bool       `json:"is_online"`
+	CreatedAt *time.Time `json:"created_at"`
+	UpdatedAt *time.Time `json:"updated_at"`
 }
