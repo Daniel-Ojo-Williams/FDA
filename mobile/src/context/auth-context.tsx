@@ -21,10 +21,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function checkExistingSession() {
         try {
             const token = await getToken();
-
             if (token) {
                 const res = await api.get("/users/me");
-                setUser(res.data.data.user);
+                setUser(res.data.data);
             }   
         } catch (error) {
             await deleteToken();
@@ -34,7 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
-        checkExistingSession()
+        checkExistingSession();
     }, [])
 
     async function login(email: string, password: string) {
@@ -74,6 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     async function logout() {
+        setUser(null);
         await deleteToken();
     }
 

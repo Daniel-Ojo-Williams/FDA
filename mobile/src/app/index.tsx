@@ -2,6 +2,7 @@ import { View, Text } from 'react-native'
 import React, { useState } from 'react'
 import { useAuth } from '@/context/auth-context';
 import { Redirect } from 'expo-router';
+import { UserRole } from '@/types/types';
 
 const index = () => {
     const { user, isLoading } = useAuth()!;
@@ -9,6 +10,10 @@ const index = () => {
     if (isLoading) return null;
 
     if (!user) return <Redirect href="/login" />
+
+    if (user.role === UserRole.RESTAURANT_OWNER) {
+        return <Redirect href="/(owner)" />
+    }
 
   return (
     <Redirect href="/login" />
