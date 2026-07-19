@@ -17,6 +17,8 @@ func NewUsersModule(logger *slog.Logger, db *pgxpool.Pool) module {
 	r := chi.NewRouter()
 	repo := NewPGUserRepository(db)
 	service := NewUserService(repo)
-	// handler := NewUserHandler(logger, service)
+	handler := NewUserHandler(logger, service)
+
+	r.Get("/me", handler.GetProfile())
 	return module{Router: r, Service: service}
 }

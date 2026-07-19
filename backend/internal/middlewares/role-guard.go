@@ -5,11 +5,10 @@ import (
 	"slices"
 
 	"github.com/daniel-ojo-williams/FDA/backend/internal/helpers"
-	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/users"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
 )
 
-func RoleGuard(allowedRoles ...users.UserRole) Middleware {
+func RoleGuard(allowedRoles ...shared.UserRole) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			jwtPayload, ok := r.Context().Value(shared.JwtPayload{}).(shared.JwtPayload)

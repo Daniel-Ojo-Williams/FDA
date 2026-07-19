@@ -3,6 +3,8 @@ package users
 import (
 	"context"
 	"errors"
+
+	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
 )
 
 type UsersService interface {
@@ -51,7 +53,7 @@ type CreateUserParams struct {
 	FirstName string
 	LastName  string
 	Password  string
-	Role      UserRole
+	Role      shared.UserRole
 	Email     string
 }
 

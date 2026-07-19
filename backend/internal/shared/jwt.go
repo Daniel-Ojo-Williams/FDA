@@ -3,19 +3,12 @@ package shared
 import (
 	"errors"
 	"time"
-
-	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/users"
 	"github.com/golang-jwt/jwt/v5"
 )
 
 type TokenManager interface {
-	GenerateToken(userID string, role users.UserRole) (string, error)
+	GenerateToken(userID string, role UserRole) (string, error)
 	VerifyToken(tokenString string) (*JwtPayload, error)
-}
-
-type JwtPayload struct {
-	Sub  string
-	Role users.UserRole
 }
 
 type customClaims struct {
@@ -33,7 +26,7 @@ func NewTokenManager(secret string) *JwtManager {
 	}
 }
 
-func (m *JwtManager) GenerateToken(userID string, role users.UserRole) (string, error) {
+func (m *JwtManager) GenerateToken(userID string, role UserRole) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, &customClaims{
 		JwtPayload: JwtPayload{ Sub: userID, Role: role },
 		RegisteredClaims: jwt.RegisteredClaims{

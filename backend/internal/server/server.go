@@ -8,6 +8,7 @@ import (
 
 	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/helpers"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/middlewares"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/auth"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/users"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
@@ -52,9 +53,10 @@ func (s *Server) Start(ctx context.Context) error {
 		})
 
 		userMod := users.NewUsersModule(s.logger, s.db)
-		r.Mount("/users", userMod.Router)
 		authMod := auth.NewAuthModule(s.logger, userMod.Service, s.tokenManager)
 		r.Mount("/auth", authMod.Router)
+		r = r.With(middlewares.AuthGuard(s.tokenManager))
+		r.Mount("/users", userMod.Router)
 		
 	})
 
