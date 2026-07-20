@@ -11,7 +11,7 @@ import (
 func RoleGuard(allowedRoles ...shared.UserRole) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			jwtPayload, ok := r.Context().Value(shared.JwtPayload{}).(shared.JwtPayload)
+			jwtPayload, ok := r.Context().Value(shared.JwtPayload{}).(*shared.JwtPayload)
 			if !ok {
 				err := helpers.ErrorResponse(w, "Authentication is required. Please login.", http.StatusUnauthorized, "MISSING_TOKEN")
 				if err != nil {

@@ -10,6 +10,7 @@ import (
 	"github.com/daniel-ojo-williams/FDA/backend/internal/helpers"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/middlewares"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/auth"
+	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/restaurants"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/modules/users"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/shared"
 	"github.com/go-chi/chi/v5"
@@ -54,9 +55,11 @@ func (s *Server) Start(ctx context.Context) error {
 
 		userMod := users.NewUsersModule(s.logger, s.db)
 		authMod := auth.NewAuthModule(s.logger, userMod.Service, s.tokenManager)
+		restaurantMod := restaurants.NewRestaurantModule(s.db, s.logger)
 		r.Mount("/auth", authMod.Router)
 		r = r.With(middlewares.AuthGuard(s.tokenManager))
 		r.Mount("/users", userMod.Router)
+		r.Mount("/restaurants", restaurantMod.Router)
 		
 	})
 
