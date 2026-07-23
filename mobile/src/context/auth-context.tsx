@@ -21,6 +21,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function checkExistingSession() {
         try {
             const token = await getToken();
+            console.log(token)
             if (token) {
                 const res = await api.get("/users/me");
                 setUser(res.data.data);

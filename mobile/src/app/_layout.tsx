@@ -20,7 +20,7 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={!!user && user.role === UserRole.RESTAURANT_OWNER}>
-        <Stack.Screen name='(owner)' />
+        <Stack.Screen name="(owner)" options={{ animation: 'none' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!!user && user.role === UserRole.CUSTOMER}>
@@ -39,7 +39,7 @@ export default function TabLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <AnimatedSplashOverlay />
+        {/* <AnimatedSplashOverlay /> */}
         <RootNavigator />
       </AuthProvider>
     </QueryClientProvider>

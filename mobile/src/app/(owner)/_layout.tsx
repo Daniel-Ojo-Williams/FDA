@@ -4,7 +4,7 @@ export default function RestaurantOwnerLayout() {
     
     return (
     <NativeTabs>
-        <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger name="(index)">
             <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon
             md={"local_shipping"}

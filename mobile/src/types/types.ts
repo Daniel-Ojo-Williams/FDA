@@ -50,3 +50,58 @@ export interface RegisterRequestDto {
   first_name: string;
   last_name: string;
 }
+
+export interface MyRestaurantResponse {
+  id: string;
+  owner_id: string;
+  name: string;
+  description: string;
+  address: string;
+  cuisine_type: string;
+  is_open: boolean;
+  image_url: string;
+  rating: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CloudinaryUploadResponse {
+  api_key: string;
+  asset_folder: string;
+  asset_id: string;
+  bytes: number;
+  created_at: string;
+  display_name: string;
+  etag: string;
+  format: string;
+  height: number;
+  original_filename: string;
+  placeholder: boolean;
+  public_id: string;
+  resource_type: string;
+  secure_url: string;
+  signature: string;
+  tags: string[];
+  type: string;
+  url: string;
+  version: number;
+  version_id: string;
+  width: number;
+}
+
+export interface CreateRestaurantDto {
+  name: string;
+  description?: string;
+  address: string;
+  cuisine_type?: string;
+  image_url?: string;
+}
+
+export interface UpdateRestaurantDto {
+  name?: string | null;
+  description?: string | null;
+  address?: string | null;
+  cuisine_type?: string | null;
+  image_url?: string | null;
+  is_open?: boolean | null;
+}
