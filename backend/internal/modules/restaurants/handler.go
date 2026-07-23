@@ -11,7 +11,7 @@ import (
 
 type RestaurantHandler struct {
 	service RestaurantService
-	logger *slog.Logger
+	logger  *slog.Logger
 }
 
 func NewRestaurantHandler(logger *slog.Logger, service RestaurantService) *RestaurantHandler {
@@ -32,7 +32,7 @@ func (h *RestaurantHandler) CreateRestaurant() http.HandlerFunc {
 			return helpers.NewErrWithStatus(http.StatusUnprocessableEntity, err.Error(), "VALIDATION_FAILED")
 		}
 
-		restaurant, err := h.service.CreateRestaurant(r.Context(), authPayload.Sub, CreateRestaurantDto{ Name: body.Name, Address: body.Address, Description: body.Description, CuisineType: body.CuisineType, ImageUrl: body.ImageUrl })
+		restaurant, err := h.service.CreateRestaurant(r.Context(), authPayload.Sub, CreateRestaurantDto{Name: body.Name, Address: body.Address, Description: body.Description, CuisineType: body.CuisineType, ImageUrl: body.ImageUrl})
 		if err != nil {
 			if errors.Is(err, ErrExistingOwnerRestaurant) {
 				return helpers.NewErrWithStatus(http.StatusConflict, "You already have a restaurant", "RESTAURANT_EXISTS_ALREADY")

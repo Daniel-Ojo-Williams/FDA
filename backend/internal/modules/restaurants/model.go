@@ -7,7 +7,7 @@ type Restaurant struct {
 	OwnerID     string    `json:"owner_id"`
 	Name        string    `json:"name"`
 	Description string    `json:"description"`
-	ImageURL    string    `json:"image_url,omitempty"`
+	ImageURL    string    `json:"image_url"`
 	Address     string    `json:"address"`
 	CuisineType string    `json:"cuisine_type"`
 	IsOpen      bool      `json:"is_open"`
@@ -18,13 +18,13 @@ type Restaurant struct {
 
 type Review struct {
 	ID               string    `json:"id"`
-	CustomerID       *string   `json:"customer_id,omitempty"`
-	RestaurantID     *string   `json:"restaurant_id,omitempty"`
-	DriverID         *string   `json:"driver_id,omitempty"`
-	OrderID          *string   `json:"order_id,omitempty"`
-	DriverRating     *int      `json:"driver_rating,omitempty"`
+	CustomerID       *string   `json:"customer_id"`
+	RestaurantID     *string   `json:"restaurant_id"`
+	DriverID         *string   `json:"driver_id"`
+	OrderID          *string   `json:"order_id"`
+	DriverRating     *int      `json:"driver_rating"`
 	RestaurantRating int       `json:"restaurant_rating"`
-	Comment          *string   `json:"comment,omitempty"`
+	Comment          *string   `json:"comment"`
 	CreatedAt        time.Time `json:"created_at"`
 }
 

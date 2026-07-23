@@ -14,7 +14,7 @@ type module struct {
 	Router http.Handler
 }
 
-func NewRestaurantModule(db *pgxpool.Pool, logger *slog.Logger) module {
+func NewRestaurantModule(db *pgxpool.Pool, logger *slog.Logger, uploader shared.Uploader) module {
 	r := chi.NewRouter()
 
 	repo := NewPGRestaurantRepository(db)

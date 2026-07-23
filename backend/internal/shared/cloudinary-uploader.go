@@ -4,8 +4,12 @@ import (
 	"context"
 	"errors"
 	"mime/multipart"
+	"net/url"
+	"strconv"
+	"time"
 
 	"github.com/cloudinary/cloudinary-go/v2"
+	"github.com/cloudinary/cloudinary-go/v2/api"
 	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
 	"github.com/daniel-ojo-williams/FDA/backend/internal/config"
 )
@@ -38,7 +42,27 @@ func (c *CloudinaryProvider) Upload(ctx context.Context, f multipart.File) (*Upl
 	}
 
 	return &UploadResult{
-		Key: res.PublicID,
+		Key:       res.PublicID,
 		SecureURL: res.SecureURL,
 	}, nil
+}
+
+func (c *CloudinaryProvider) GenerateUploadSignature(ctx context.Context, data UploadSignatureRequest) (UploadSignatureResult, error) {
+	params := url.Values{}
+	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+	params.Set("timestamp", timestamp)
+
+	if data.Folder != "" {
+		params.Set("folder", data.Folder)
+	}
+	if data.Tag != "" {
+		params.Set("folder", data.Tag)
+	}
+	signature, err := api.SignParameters(params, c.cld.Config.Cloud.APISecret)
+
+	if err != nil {
+		return UploadSignatureResult{}, err
+	}
+
+	return UploadSignatureResult{Signature: signature, Timestamp: timestamp}, nil
 }

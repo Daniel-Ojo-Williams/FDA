@@ -88,50 +88,63 @@ func (r *PGRestaurantRepository) FindById(ctx context.Context, id string) (*Rest
 
 func (r *PGRestaurantRepository) Update(ctx context.Context, id string, input UpdateRestaurantDto) (*Restaurant, error) {
 	updates := []string{}
+	args := []any{}
+	argID := 0
 
 	if input.Name != nil {
-		
-		updates = append(updates, fmt.Sprintf("name = %s", *input.Name))
+		argID++
+		updates = append(updates, fmt.Sprintf("name = $%d", argID))
+		args = append(args, input.Name)
 	}
 
 	if input.Description != nil {
-		
-		updates = append(updates, fmt.Sprintf("description = %s", *input.Description))
+		argID++
+		updates = append(updates, fmt.Sprintf("description = $%d", argID))
+		args = append(args, input.Description)
 	}
 
 	if input.Address != nil {
-		
-		updates = append(updates, fmt.Sprintf("address = %s", *input.Address))
+		argID++
+		updates = append(updates, fmt.Sprintf("address = $%d", argID))
+		args = append(args, input.Address)
 	}
 
 	if input.CuisineType != nil {
-		
-		updates = append(updates, fmt.Sprintf("cuisine_type = %s", *input.CuisineType))
+		argID++
+		updates = append(updates, fmt.Sprintf("cuisine_type = $%d", argID))
+		args = append(args, input.CuisineType)
 	}
 
 	if input.ImageUrl != nil {
-		
-		updates = append(updates, fmt.Sprintf("image_url = %s", *input.ImageUrl))
+		argID++
+		updates = append(updates, fmt.Sprintf("image_url = $%d", argID))
+		args = append(args, input.ImageUrl)
 	}
 
 	if input.IsOpen != nil {
-		
-		updates = append(updates, fmt.Sprintf("is_open = %v", *input.IsOpen))
+		argID++
+		updates = append(updates, fmt.Sprintf("is_open = $%d", argID))
+		args = append(args, input.IsOpen)
 	}
 
-	
+	if argID == 0 {
+		return nil, nil
+	}
 
 	totalUpdates := strings.Join(updates, ", ")
+	argID++
 
 	query := fmt.Sprintf(
-		`UPDATE restaurants SET %s WHERE id = $1
+		`UPDATE restaurants SET %s WHERE id = $%d
 			RETURNING id, description, name, address, cuisine_type, image_url, owner_id, created_at, updated_at, is_open
 		`,
-		totalUpdates,
+		totalUpdates, argID,
 	)
-	fmt.Println(query)
+
+	args = append(args, id)
+
 	restaurant := &Restaurant{}
-	err := r.db.QueryRow(ctx, query, id).Scan(
+	err := r.db.QueryRow(ctx, query, args...).Scan(
 		&restaurant.ID,
 		&restaurant.Description,
 		&restaurant.Name,

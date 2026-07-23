@@ -55,12 +55,22 @@ func (s *Server) Start(ctx context.Context) error {
 
 		userMod := users.NewUsersModule(s.logger, s.db)
 		authMod := auth.NewAuthModule(s.logger, userMod.Service, s.tokenManager)
-		restaurantMod := restaurants.NewRestaurantModule(s.db, s.logger)
+		restaurantMod := restaurants.NewRestaurantModule(s.db, s.logger, s.mediaUploader)
 		r.Mount("/auth", authMod.Router)
+		r.Post("/upload-signature", helpers.Handler(s.logger, "UploadSignature", func(w http.ResponseWriter, r *http.Request) error {
+			var b shared.UploadSignatureRequest
+			helpers.DecodeJSONBody(w, r, &b)
+
+			res, err := s.mediaUploader.GenerateUploadSignature(r.Context(), b)
+			if err != nil {
+				return helpers.NewErrWithStatus(http.StatusInternalServerError, err.Error(), "UNKNOWN_ERROR")
+			}
+			return helpers.Response(w, "Signature created successfully", http.StatusOK, &res)
+		}))
 		r = r.With(middlewares.AuthGuard(s.tokenManager))
 		r.Mount("/users", userMod.Router)
 		r.Mount("/restaurants", restaurantMod.Router)
-		
+
 	})
 
 	httpServer := &http.Server{
